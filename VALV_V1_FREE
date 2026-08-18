@@ -1,0 +1,886 @@
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+if CoreGui:FindFirstChild("VALV_FREE") then
+CoreGui.VALV_FREE:Destroy()
+end
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VALV_FREE"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local IntroGui = Instance.new("TextLabel")
+IntroGui.Name = "IntroLogo"
+IntroGui.Parent = ScreenGui
+IntroGui.BackgroundTransparency = 1
+IntroGui.Position = UDim2.new(0.5, -100, 0.5, -50)
+IntroGui.Size = UDim2.new(0, 200, 0, 100)
+IntroGui.Font = Enum.Font.GothamBold
+IntroGui.Text = "VALV"
+IntroGui.TextColor3 = Color3.fromRGB(168, 85, 247)
+IntroGui.TextSize = 42
+IntroGui.TextTransparency = 1
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+MainFrame.BackgroundTransparency = 1
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -230, 0.5, -175)
+MainFrame.Size = UDim2.new(0, 460, 0, 350)
+MainFrame.Visible = false
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Parent = MainFrame
+TopBar.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+TopBar.BackgroundTransparency = 1
+TopBar.BorderSizePixel = 0
+TopBar.Size = UDim2.new(1, 0, 0, 35)
+task.spawn(function()
+TweenService:Create(IntroGui, TweenInfo.new(0.6), {TextTransparency = 0}):Play()
+task.wait(3.0)
+TweenService:Create(IntroGui, TweenInfo.new(0.6), {TextTransparency = 1}):Play()
+task.wait(0.6)
+IntroGui:Destroy()
+MainFrame.Visible = true
+TweenService:Create(MainFrame, TweenInfo.new(0.5), {BackgroundTransparency = 0}):Play()
+TweenService:Create(TopBar, TweenInfo.new(0.5), {BackgroundTransparency = 0}):Play()
+end)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Parent = TopBar
+ToggleButton.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Position = UDim2.new(0, 8, 0, 6)
+ToggleButton.Size = UDim2.new(0, 24, 0, 23)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.Text = "-"
+ToggleButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+ToggleButton.TextSize = 14
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Parent = TopBar
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 40, 0, 0)
+TitleLabel.Size = UDim2.new(0, 250, 1, 0)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "VALV FREE V1.0"
+TitleLabel.RichText = true
+TitleLabel.TextColor3 = Color3.fromRGB(240, 240, 240)
+TitleLabel.TextSize = 14
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+local TabBar = Instance.new("Frame")
+TabBar.Name = "TabBar"
+TabBar.Parent = MainFrame
+TabBar.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+TabBar.BackgroundTransparency = 1
+TabBar.BorderSizePixel = 0
+TabBar.Position = UDim2.new(0, 10, 0, 45)
+TabBar.Size = UDim2.new(1, -20, 0, 32)
+local TabBarLayout = Instance.new("UIListLayout")
+TabBarLayout.Parent = TabBar
+TabBarLayout.FillDirection = Enum.FillDirection.Horizontal
+TabBarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabBarLayout.Padding = UDim.new(0, 4)
+local ContainerHolder = Instance.new("Frame")
+ContainerHolder.Name = "ContainerHolder"
+ContainerHolder.Parent = MainFrame
+ContainerHolder.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+ContainerHolder.BackgroundTransparency = 1
+ContainerHolder.BorderSizePixel = 0
+ContainerHolder.Position = UDim2.new(0, 10, 0, 85)
+ContainerHolder.Size = UDim2.new(1, -20, 0, 255)
+local Tabs = {}
+local tabNames = {"Main", "World", "Misc", "Settings"}
+local totalTabs = #tabNames
+local function CreateTab(name, index)
+local TabButton = Instance.new("TextButton")
+TabButton.Name = name .. "Button"
+TabButton.Parent = TabBar
+TabButton.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+TabButton.BackgroundTransparency = 0.5
+TabButton.BorderSizePixel = 0
+TabButton.Size = UDim2.new(1 / totalTabs, -((totalTabs - 1) * 4 / totalTabs), 1, 0)
+TabButton.Font = Enum.Font.GothamSemibold
+TabButton.Text = name
+TabButton.TextColor3 = Color3.fromRGB(180, 180, 190)
+TabButton.TextSize = 12
+local Page = Instance.new("ScrollingFrame")
+Page.Name = name .. "Page"
+Page.Parent = ContainerHolder
+Page.Active = true
+Page.BackgroundTransparency = 1
+Page.BorderSizePixel = 0
+Page.Size = UDim2.new(1, 0, 1, 0)
+Page.CanvasSize = UDim2.new(0, 0, 0, 0)
+Page.ScrollBarThickness = 3
+Page.Visible = false
+local PageLayout = Instance.new("UIListLayout")
+PageLayout.Parent = Page
+PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+PageLayout.Padding = UDim.new(0, 8)
+PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 15)
+end)
+TabButton.MouseButton1Click:Connect(function()
+for _, tab in pairs(Tabs) do
+tab.Page.Visible = false
+TweenService:Create(tab.Button, TweenInfo.new(0.2), {
+TextColor3 = Color3.fromRGB(180, 180, 190),
+BackgroundTransparency = 0.5,
+BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+}):Play()
+end
+Page.Visible = true
+TweenService:Create(TabButton, TweenInfo.new(0.2), {
+TextColor3 = Color3.fromRGB(255, 255, 255),
+BackgroundTransparency = 0,
+BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+}):Play()
+end)
+table.insert(Tabs, {Button = TabButton, Page = Page})
+if index == 1 then
+Page.Visible = true
+TabButton.BackgroundTransparency = 0
+TabButton.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+end
+return Page
+end
+local MainPage = CreateTab("Main", 1)
+local WorldPage = CreateTab("World", 2)
+local MiscPage = CreateTab("Misc", 3)
+local SettingsPage = CreateTab("Settings", 4)
+local function CreateSlider(parent, text, min, max, defaultVal, callback)
+local SliderBg = Instance.new("Frame")
+SliderBg.Parent = parent
+SliderBg.Size = UDim2.new(1, 0, 0, 42)
+SliderBg.BackgroundTransparency = 1
+local Label = Instance.new("TextLabel", SliderBg)
+Label.Text = " " .. text .. ": " .. defaultVal
+Label.Size = UDim2.new(1, 0, 0, 20)
+Label.Position = UDim2.new(0, 0, 0, 2)
+Label.BackgroundTransparency = 1
+Label.TextColor3 = Color3.fromRGB(200, 200, 200)
+Label.Font = Enum.Font.Gotham
+Label.TextSize = 12
+Label.TextXAlignment = Enum.TextXAlignment.Left
+local Bar = Instance.new("Frame", SliderBg)
+Bar.Size = UDim2.new(1, -16, 0, 6)
+Bar.Position = UDim2.new(0, 8, 0, 26)
+Bar.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+Bar.BorderSizePixel = 0
+local Fill = Instance.new("Frame", Bar)
+local initPos = math.clamp((defaultVal - min) / (max - min), 0, 1)
+Fill.Size = UDim2.new(initPos, 0, 1, 0)
+Fill.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+Fill.BorderSizePixel = 0
+local draggingBar = false
+Bar.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then draggingBar = true end
+end)
+UserInputService.InputEnded:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then draggingBar = false end
+end)
+UserInputService.InputChanged:Connect(function(input)
+if draggingBar and input.UserInputType == Enum.UserInputType.MouseMovement then
+local pos = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+Fill.Size = UDim2.new(pos, 0, 1, 0)
+local val = math.floor(min + (max - min) * pos)
+Label.Text = " " .. text .. ": " .. val
+if callback then callback(val) end
+end
+end)
+return SliderBg, Label, Fill
+end
+-- ==========================================
+-- --- [MAIN TAB] ---
+-- ==========================================
+local MainGrid = Instance.new("UIGridLayout")
+MainGrid.Parent = MainPage
+MainGrid.CellSize = UDim2.new(0.5, -4, 0, 138)
+MainGrid.CellPadding = UDim2.new(0, 8, 0, 8)
+MainGrid.SortOrder = Enum.SortOrder.LayoutOrder
+local AimBotGroup = Instance.new("Frame")
+AimBotGroup.Parent = MainPage
+AimBotGroup.LayoutOrder = 1
+AimBotGroup.Size = UDim2.new(1, 0, 1, 0)
+AimBotGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+AimBotGroup.BorderSizePixel = 0
+AimBotGroup.ClipsDescendants = true
+local AimBotTitle = Instance.new("TextLabel", AimBotGroup)
+AimBotTitle.Size = UDim2.new(1, 0, 0, 26)
+AimBotTitle.Position = UDim2.new(0, 0, 0, 0)
+AimBotTitle.BackgroundTransparency = 1
+AimBotTitle.Text = " AIMBOT"
+AimBotTitle.TextColor3 = Color3.fromRGB(168, 85, 247)
+AimBotTitle.Font = Enum.Font.GothamBold
+AimBotTitle.TextSize = 12
+AimBotTitle.TextXAlignment = Enum.TextXAlignment.Left
+local AimBotLayout = Instance.new("UIListLayout")
+AimBotLayout.Parent = AimBotGroup
+AimBotLayout.SortOrder = Enum.SortOrder.LayoutOrder
+AimBotLayout.Padding = UDim.new(0, 2)
+local aimbotEnabled = false
+local aimbotSpeed = 25
+local fovSizeVal = 120
+local FOVCircle = Instance.new("Frame")
+FOVCircle.Name = "AimBotFOV"
+FOVCircle.Parent = ScreenGui
+FOVCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+FOVCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
+FOVCircle.Size = UDim2.new(0, fovSizeVal * 2, 0, fovSizeVal * 2)
+FOVCircle.BackgroundTransparency = 1
+FOVCircle.Visible = false
+local FOVStroke = Instance.new("UIStroke")
+FOVStroke.Parent = FOVCircle
+FOVStroke.Color = Color3.fromRGB(168, 85, 247)
+FOVStroke.Thickness = 1.5
+local FOVCorner = Instance.new("UICorner")
+FOVCorner.CornerRadius = UDim.new(1, 0)
+FOVCorner.Parent = FOVCircle
+local AimToggleBtn = Instance.new("TextButton", AimBotGroup)
+AimToggleBtn.Size = UDim2.new(1, 0, 0, 32)
+AimToggleBtn.BackgroundTransparency = 1
+AimToggleBtn.Text = " AimBot State"
+AimToggleBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+AimToggleBtn.Font = Enum.Font.Gotham
+AimToggleBtn.TextSize = 12
+AimToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+local AimIndicator = Instance.new("Frame", AimToggleBtn)
+AimIndicator.Size = UDim2.new(0, 16, 0, 16)
+AimIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+AimIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+AimIndicator.BorderSizePixel = 0
+AimToggleBtn.MouseButton1Click:Connect(function()
+aimbotEnabled = not aimbotEnabled
+FOVCircle.Visible = aimbotEnabled
+TweenService:Create(AimIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = aimbotEnabled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+end)
+CreateSlider(AimBotGroup, "Speed", 1, 100, aimbotSpeed, function(val)
+aimbotSpeed = val
+end)
+CreateSlider(AimBotGroup, "FOV Size", 30, 400, fovSizeVal, function(val)
+fovSizeVal = val
+FOVCircle.Size = UDim2.new(0, fovSizeVal * 2, 0, fovSizeVal * 2)
+end)
+RunService.RenderStepped:Connect(function()
+if not aimbotEnabled then return end
+local char = LocalPlayer.Character
+if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+local closestTarget = nil
+local shortestDist = fovSizeVal
+for _, player in pairs(Players:GetPlayers()) do
+if player ~= LocalPlayer and player.Character then
+local targetChar = player.Character
+local humanoid = targetChar:FindFirstChildOfClass("Humanoid")
+local head = targetChar:FindFirstChild("Head")
+if humanoid and humanoid.Health > 0 and head then
+local screenPoint, onScreen = Camera:WorldToViewportPoint(head.Position)
+if onScreen then
+local mousePos = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+local dist = (Vector2.new(screenPoint.X, screenPoint.Y) - mousePos).Magnitude
+if dist < shortestDist then
+shortestDist = dist
+closestTarget = head
+end
+end
+end
+end
+end
+if closestTarget then
+local targetCFrame = CFrame.new(Camera.CFrame.Position, closestTarget.Position)
+Camera.CFrame = Camera.CFrame:Lerp(targetCFrame, aimbotSpeed / 100)
+end
+end)
+-- ==========================================
+-- --- [WORLD TAB] ---
+-- ==========================================
+local MotionBlurGroup = Instance.new("Frame")
+MotionBlurGroup.Parent = WorldPage
+MotionBlurGroup.Size = UDim2.new(1, 0, 0, 38)
+MotionBlurGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+MotionBlurGroup.BorderSizePixel = 0
+MotionBlurGroup.ClipsDescendants = true
+local motionBlurEnabled = false
+local motionBlurVal = 10
+local blurEffect = nil
+local motionBlurConn = nil
+local MotionBlurToggleBtn = Instance.new("TextButton", MotionBlurGroup)
+MotionBlurToggleBtn.Size = UDim2.new(1, 0, 0, 38)
+MotionBlurToggleBtn.BackgroundTransparency = 1
+MotionBlurToggleBtn.Text = " Motion Blur"
+MotionBlurToggleBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+MotionBlurToggleBtn.Font = Enum.Font.Gotham
+MotionBlurToggleBtn.TextSize = 12
+MotionBlurToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+local MotionBlurIndicator = Instance.new("Frame", MotionBlurToggleBtn)
+MotionBlurIndicator.Size = UDim2.new(0, 16, 0, 16)
+MotionBlurIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+MotionBlurIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+MotionBlurIndicator.BorderSizePixel = 0
+local blurSliderBg = Instance.new("Frame", MotionBlurGroup)
+blurSliderBg.Size = UDim2.new(1, 0, 0, 42)
+blurSliderBg.BackgroundTransparency = 1
+local blurLabel = Instance.new("TextLabel", blurSliderBg)
+blurLabel.Text = " Blur Intensity: " .. motionBlurVal
+blurLabel.Size = UDim2.new(1, 0, 0, 20)
+blurLabel.Position = UDim2.new(0, 0, 0, 2)
+blurLabel.BackgroundTransparency = 1
+blurLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+blurLabel.Font = Enum.Font.Gotham
+blurLabel.TextSize = 12
+blurLabel.TextXAlignment = Enum.TextXAlignment.Left
+local blurBar = Instance.new("Frame", blurSliderBg)
+blurBar.Size = UDim2.new(1, -16, 0, 6)
+blurBar.Position = UDim2.new(0, 8, 0, 26)
+blurBar.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+blurBar.BorderSizePixel = 0
+local blurFill = Instance.new("Frame", blurBar)
+blurFill.Size = UDim2.new(motionBlurVal / 30, 0, 1, 0)
+blurFill.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+blurFill.BorderSizePixel = 0
+local draggingBlurBar = false
+blurBar.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then draggingBlurBar = true end
+end)
+UserInputService.InputEnded:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then draggingBlurBar = false end
+end)
+UserInputService.InputChanged:Connect(function(input)
+if draggingBlurBar and input.UserInputType == Enum.UserInputType.MouseMovement then
+local pos = math.clamp((input.Position.X - blurBar.AbsolutePosition.X) / blurBar.AbsoluteSize.X, 0, 1)
+blurFill.Size = UDim2.new(pos, 0, 1, 0)
+motionBlurVal = math.floor(1 + (29 * pos))
+blurLabel.Text = " Blur Intensity: " .. motionBlurVal
+if blurEffect and motionBlurEnabled then blurEffect.Size = motionBlurVal end
+end
+end)
+MotionBlurToggleBtn.MouseButton1Click:Connect(function()
+motionBlurEnabled = not motionBlurEnabled
+TweenService:Create(MotionBlurIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = motionBlurEnabled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+TweenService:Create(MotionBlurGroup, TweenInfo.new(0.25), {
+Size = motionBlurEnabled and UDim2.new(1, 0, 0, 82) or UDim2.new(1, 0, 0, 38)
+}):Play()
+if motionBlurEnabled then
+if not blurEffect then
+blurEffect = Instance.new("BlurEffect")
+blurEffect.Name = "VALV_MotionBlur"
+blurEffect.Parent = Lighting
+end
+blurEffect.Size = motionBlurVal
+local lastCamPos = workspace.CurrentCamera.CFrame.Position
+motionBlurConn = RunService.RenderStepped:Connect(function()
+local currentCamPos = workspace.CurrentCamera.CFrame.Position
+local delta = (currentCamPos - lastCamPos).Magnitude
+lastCamPos = currentCamPos
+if blurEffect then
+blurEffect.Size = math.clamp(delta * (motionBlurVal / 2), 0, motionBlurVal)
+end
+end)
+else
+if motionBlurConn then motionBlurConn:Disconnect(); motionBlurConn = nil end
+if blurEffect then blurEffect:Destroy(); blurEffect = nil end
+end
+end)
+local SkyboxGroup = Instance.new("Frame")
+SkyboxGroup.Parent = WorldPage
+SkyboxGroup.Size = UDim2.new(1, 0, 0, 76)
+SkyboxGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+SkyboxGroup.BorderSizePixel = 0
+SkyboxGroup.ClipsDescendants = true
+local skyboxOptions = {
+{Name = "DEFAULT", Id = nil},
+{Name = "FPS BOOSTER", Id = "rbxassetid://76321181536182"},
+{Name = "BLACKHOLE", Id = "rbxassetid://115143798352180"}
+}
+local selectedSkyIndex = 1
+local skyboxEnabled = false
+local SkyToggleBtn = Instance.new("TextButton", SkyboxGroup)
+SkyToggleBtn.Size = UDim2.new(1, 0, 0, 38)
+SkyToggleBtn.BackgroundTransparency = 1
+SkyToggleBtn.Text = " Skybox"
+SkyToggleBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+SkyToggleBtn.Font = Enum.Font.Gotham
+SkyToggleBtn.TextSize = 12
+SkyToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+local SkyIndicator = Instance.new("Frame", SkyToggleBtn)
+SkyIndicator.Size = UDim2.new(0, 16, 0, 16)
+SkyIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+SkyIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+SkyIndicator.BorderSizePixel = 0
+local function applySkybox()
+for _, object in pairs(Lighting:GetChildren()) do
+if object:IsA("Sky") then object:Destroy() end
+end
+local skyData = skyboxOptions[selectedSkyIndex]
+if skyData.Id ~= nil then
+local newSky = Instance.new("Sky")
+newSky.Name = "VALV_CustomSky"
+newSky.SkyboxBk = skyData.Id
+newSky.SkyboxDn = skyData.Id
+newSky.SkyboxFt = skyData.Id
+newSky.SkyboxLf = skyData.Id
+newSky.SkyboxRt = skyData.Id
+newSky.SkyboxUp = skyData.Id
+newSky.Parent = Lighting
+end
+end
+SkyToggleBtn.MouseButton1Click:Connect(function()
+skyboxEnabled = not skyboxEnabled
+TweenService:Create(SkyIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = skyboxEnabled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+if skyboxEnabled then applySkybox() else
+for _, object in pairs(Lighting:GetChildren()) do
+if object:IsA("Sky") then object:Destroy() end
+end
+end
+end)
+local SkyDropFrame = Instance.new("Frame", SkyboxGroup)
+SkyDropFrame.Size = UDim2.new(1, 0, 0, 32)
+SkyDropFrame.Position = UDim2.new(0, 0, 0, 38)
+SkyDropFrame.BackgroundTransparency = 1
+SkyDropFrame.ClipsDescendants = true
+local SkyDropHeader = Instance.new("TextButton", SkyDropFrame)
+SkyDropHeader.Size = UDim2.new(1, 0, 0, 32)
+SkyDropHeader.BackgroundTransparency = 1
+SkyDropHeader.Text = " " .. skyboxOptions[selectedSkyIndex].Name
+SkyDropHeader.TextColor3 = Color3.fromRGB(180, 180, 190)
+SkyDropHeader.Font = Enum.Font.Gotham
+SkyDropHeader.TextSize = 12
+SkyDropHeader.TextXAlignment = Enum.TextXAlignment.Left
+local isSkyDropOpen = false
+SkyDropHeader.MouseButton1Click:Connect(function()
+isSkyDropOpen = not isSkyDropOpen
+local dropHeight = 32 + (#skyboxOptions * 26)
+TweenService:Create(SkyDropFrame, TweenInfo.new(0.2), {
+Size = isSkyDropOpen and UDim2.new(1, 0, 0, dropHeight) or UDim2.new(1, 0, 0, 32)
+}):Play()
+TweenService:Create(SkyboxGroup, TweenInfo.new(0.2), {
+Size = isSkyDropOpen and UDim2.new(1, 0, 0, 76 + dropHeight) or UDim2.new(1, 0, 0, 76)
+}):Play()
+end)
+for i, opt in ipairs(skyboxOptions) do
+local OptBtn = Instance.new("TextButton", SkyDropFrame)
+OptBtn.Size = UDim2.new(1, 0, 0, 26)
+OptBtn.Position = UDim2.new(0, 0, 0, 32 + ((i - 1) * 26))
+OptBtn.BackgroundTransparency = 1
+OptBtn.Text = " - " .. opt.Name
+OptBtn.TextColor3 = Color3.fromRGB(150, 150, 160)
+OptBtn.Font = Enum.Font.Gotham
+OptBtn.TextSize = 12
+OptBtn.TextXAlignment = Enum.TextXAlignment.Left
+OptBtn.MouseButton1Click:Connect(function()
+selectedSkyIndex = i
+SkyDropHeader.Text = " " .. opt.Name
+isSkyDropOpen = false
+TweenService:Create(SkyDropFrame, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 32)}):Play()
+TweenService:Create(SkyboxGroup, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 76)}):Play()
+if skyboxEnabled then applySkybox() end
+end)
+end
+-- ==========================================
+-- --- [MISC TAB (겹침 현상 완벽 수정본)] ---
+-- ==========================================
+-- 1. Fly Group
+local FlyGroup = Instance.new("Frame")
+FlyGroup.Parent = MiscPage
+FlyGroup.Size = UDim2.new(1, 0, 0, 38) -- 초기 상태는 토글 크기만 유지
+FlyGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+FlyGroup.BorderSizePixel = 0
+FlyGroup.ClipsDescendants = true
+local FlyGroupLayout = Instance.new("UIListLayout")
+FlyGroupLayout.Parent = FlyGroup
+FlyGroupLayout.SortOrder = Enum.SortOrder.LayoutOrder
+FlyGroupLayout.Padding = UDim.new(0, 0)
+local isFlying = false
+local flySpeedVal = 50
+local flyConnection = nil
+local FlyToggleBtn = Instance.new("TextButton", FlyGroup)
+FlyToggleBtn.Name = "FlyToggleBtn"
+FlyToggleBtn.LayoutOrder = 1
+FlyToggleBtn.Size = UDim2.new(1, 0, 0, 38)
+FlyToggleBtn.BackgroundTransparency = 1
+FlyToggleBtn.Text = " Fly"
+FlyToggleBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+FlyToggleBtn.Font = Enum.Font.Gotham
+FlyToggleBtn.TextSize = 12
+FlyToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+local FlyIndicator = Instance.new("Frame", FlyToggleBtn)
+FlyIndicator.Size = UDim2.new(0, 16, 0, 16)
+FlyIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+FlyIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+FlyIndicator.BorderSizePixel = 0
+-- 슬라이더 영역을 감싸는 컨테이너 프레임 분리
+local FlySliderFrame = Instance.new("Frame", FlyGroup)
+FlySliderFrame.Name = "FlySliderFrame"
+FlySliderFrame.LayoutOrder = 2
+FlySliderFrame.Size = UDim2.new(1, 0, 0, 42)
+FlySliderFrame.BackgroundTransparency = 1
+FlySliderFrame.Visible = false
+local flyLabel = Instance.new("TextLabel", FlySliderFrame)
+flyLabel.Text = " Fly Speed: " .. flySpeedVal
+flyLabel.Size = UDim2.new(1, 0, 0, 20)
+flyLabel.Position = UDim2.new(0, 0, 0, 2)
+flyLabel.BackgroundTransparency = 1
+flyLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+flyLabel.Font = Enum.Font.Gotham
+flyLabel.TextSize = 12
+flyLabel.TextXAlignment = Enum.TextXAlignment.Left
+local flyBar = Instance.new("Frame", FlySliderFrame)
+flyBar.Size = UDim2.new(1, -16, 0, 6)
+flyBar.Position = UDim2.new(0, 8, 0, 26)
+flyBar.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+flyBar.BorderSizePixel = 0
+local flyFill = Instance.new("Frame", flyBar)
+flyFill.Size = UDim2.new((flySpeedVal - 10) / 190, 0, 1, 0)
+flyFill.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+flyFill.BorderSizePixel = 0
+local draggingFlyBar = false
+flyBar.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then draggingFlyBar = true end
+end)
+UserInputService.InputEnded:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then draggingFlyBar = false end
+end)
+UserInputService.InputChanged:Connect(function(input)
+if draggingFlyBar and input.UserInputType == Enum.UserInputType.MouseMovement then
+local pos = math.clamp((input.Position.X - flyBar.AbsolutePosition.X) / flyBar.AbsoluteSize.X, 0, 1)
+flyFill.Size = UDim2.new(pos, 0, 1, 0)
+flySpeedVal = math.floor(10 + (190 * pos))
+flyLabel.Text = " Fly Speed: " .. flySpeedVal
+end
+end)
+FlyToggleBtn.MouseButton1Click:Connect(function()
+isFlying = not isFlying
+TweenService:Create(FlyIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = isFlying and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+if isFlying then
+FlySliderFrame.Visible = true
+TweenService:Create(FlyGroup, TweenInfo.new(0.25), {Size = UDim2.new(1, 0, 0, 80)}):Play()
+flyConnection = RunService.RenderStepped:Connect(function()
+local char = LocalPlayer.Character
+if char and char:FindFirstChild("HumanoidRootPart") and char:FindFirstChild("Humanoid") then
+local hrp = char.HumanoidRootPart
+local cam = workspace.CurrentCamera
+local moveDir = char.Humanoid.MoveDirection
+hrp.Velocity = Vector3.new(0, 0, 0)
+if moveDir.Magnitude > 0 then
+local lookVector = cam.CFrame.LookVector
+local rightVector = cam.CFrame.RightVector
+lookVector = Vector3.new(lookVector.X, 0, lookVector.Z).Unit
+rightVector = Vector3.new(rightVector.X, 0, rightVector.Z).Unit
+local velocityDir = Vector3.new(0, 0, 0)
+if UserInputService:IsKeyDown(Enum.KeyCode.W) then velocityDir = velocityDir + lookVector end
+if UserInputService:IsKeyDown(Enum.KeyCode.S) then velocityDir = velocityDir - lookVector end
+if UserInputService:IsKeyDown(Enum.KeyCode.D) then velocityDir = velocityDir + rightVector end
+if UserInputService:IsKeyDown(Enum.KeyCode.A) then velocityDir = velocityDir - rightVector end
+if velocityDir.Magnitude > 0 then velocityDir = velocityDir.Unit * flySpeedVal else velocityDir = moveDir * flySpeedVal end
+hrp.CFrame = hrp.CFrame + (velocityDir * 0.016)
+end
+end
+end)
+else
+TweenService:Create(FlyGroup, TweenInfo.new(0.25), {Size = UDim2.new(1, 0, 0, 38)}):Play()
+task.wait(0.25)
+if not isFlying then FlySliderFrame.Visible = false end
+if flyConnection then flyConnection:Disconnect(); flyConnection = nil end
+local char = LocalPlayer.Character
+if char and char:FindFirstChild("HumanoidRootPart") then char.HumanoidRootPart.Velocity = Vector3.new(0, 0, 0) end
+end
+end)
+-- 2. Infinite Jump
+local InfJumpGroup = Instance.new("Frame")
+InfJumpGroup.Parent = MiscPage
+InfJumpGroup.Size = UDim2.new(1, 0, 0, 38)
+InfJumpGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+InfJumpGroup.BorderSizePixel = 0
+local infJumpConn = nil
+local InfJumpToggleBtn = Instance.new("TextButton", InfJumpGroup)
+InfJumpToggleBtn.Size = UDim2.new(1, 0, 1, 0)
+InfJumpToggleBtn.BackgroundTransparency = 1
+InfJumpToggleBtn.Text = " Infinite Jump"
+InfJumpToggleBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+InfJumpToggleBtn.Font = Enum.Font.Gotham
+InfJumpToggleBtn.TextSize = 12
+InfJumpToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+local InfJumpIndicator = Instance.new("Frame", InfJumpToggleBtn)
+InfJumpIndicator.Size = UDim2.new(0, 16, 0, 16)
+InfJumpIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+InfJumpIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+InfJumpIndicator.BorderSizePixel = 0
+local infJumpState = false
+InfJumpToggleBtn.MouseButton1Click:Connect(function()
+infJumpState = not infJumpState
+TweenService:Create(InfJumpIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = infJumpState and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+if infJumpState then
+if infJumpConn then infJumpConn:Disconnect() end
+infJumpConn = UserInputService.JumpRequest:Connect(function()
+local char = LocalPlayer.Character
+if char and char:FindFirstChildOfClass("Humanoid") then
+char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+end
+end)
+else
+if infJumpConn then infJumpConn:Disconnect(); infJumpConn = nil end
+end
+end)
+-- 3. Noclip
+local NoclipGroup = Instance.new("Frame")
+NoclipGroup.Parent = MiscPage
+NoclipGroup.Size = UDim2.new(1, 0, 0, 38)
+NoclipGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+NoclipGroup.BorderSizePixel = 0
+local noclipEnabled = false
+local noclipConnection = nil
+local NoclipToggleBtn = Instance.new("TextButton", NoclipGroup)
+NoclipToggleBtn.Size = UDim2.new(1, 0, 1, 0)
+NoclipToggleBtn.BackgroundTransparency = 1
+NoclipToggleBtn.Text = " Noclip"
+NoclipToggleBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+NoclipToggleBtn.Font = Enum.Font.Gotham
+NoclipToggleBtn.TextSize = 12
+NoclipToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+local NoclipIndicator = Instance.new("Frame", NoclipToggleBtn)
+NoclipIndicator.Size = UDim2.new(0, 16, 0, 16)
+NoclipIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+NoclipIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+NoclipIndicator.BorderSizePixel = 0
+NoclipToggleBtn.MouseButton1Click:Connect(function()
+noclipEnabled = not noclipEnabled
+TweenService:Create(NoclipIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = noclipEnabled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+if noclipEnabled then
+noclipConnection = RunService.Stepped:Connect(function()
+local char = LocalPlayer.Character
+if char then
+for _, part in pairs(char:GetDescendants()) do
+if part:IsA("BasePart") then part.CanCollide = false end
+end
+end
+end)
+else
+if noclipConnection then noclipConnection:Disconnect(); noclipConnection = nil end
+end
+end)
+-- 공통 GC 테이블 제어 함수
+local function toggleTableAttribute(attribute, value)
+if getgc then
+for _, gcVal in pairs(getgc(true)) do
+if type(gcVal) == "table" and rawget(gcVal, attribute) then
+gcVal[attribute] = value
+end
+end
+end
+end
+-- 4. No Recoil
+local NoRecoilGroup = Instance.new("Frame")
+NoRecoilGroup.Parent = MiscPage
+NoRecoilGroup.Size = UDim2.new(1, 0, 0, 38)
+NoRecoilGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+NoRecoilGroup.BorderSizePixel = 0
+local noRecoilEnabled = false
+local NoRecoilBtn = Instance.new("TextButton", NoRecoilGroup)
+NoRecoilBtn.Size = UDim2.new(1, 0, 1, 0)
+NoRecoilBtn.BackgroundTransparency = 1
+NoRecoilBtn.Text = " No Recoil"
+NoRecoilBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+NoRecoilBtn.Font = Enum.Font.Gotham
+NoRecoilBtn.TextSize = 12
+NoRecoilBtn.TextXAlignment = Enum.TextXAlignment.Left
+local NoRecoilIndicator = Instance.new("Frame", NoRecoilBtn)
+NoRecoilIndicator.Size = UDim2.new(0, 16, 0, 16)
+NoRecoilIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+NoRecoilIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+NoRecoilIndicator.BorderSizePixel = 0
+NoRecoilBtn.MouseButton1Click:Connect(function()
+noRecoilEnabled = not noRecoilEnabled
+TweenService:Create(NoRecoilIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = noRecoilEnabled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+toggleTableAttribute("ShootRecoil", noRecoilEnabled and 0 or 1)
+end)
+-- 5. Rapid Fire
+local RapidFireGroup = Instance.new("Frame")
+RapidFireGroup.Parent = MiscPage
+RapidFireGroup.Size = UDim2.new(1, 0, 0, 38)
+RapidFireGroup.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+RapidFireGroup.BorderSizePixel = 0
+local rapidFireEnabled = false
+local RapidFireBtn = Instance.new("TextButton", RapidFireGroup)
+RapidFireBtn.Size = UDim2.new(1, 0, 1, 0)
+RapidFireBtn.BackgroundTransparency = 1
+RapidFireBtn.Text = " Rapid Fire"
+RapidFireBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+RapidFireBtn.Font = Enum.Font.Gotham
+RapidFireBtn.TextSize = 12
+RapidFireBtn.TextXAlignment = Enum.TextXAlignment.Left
+local RapidFireIndicator = Instance.new("Frame", RapidFireBtn)
+RapidFireIndicator.Size = UDim2.new(0, 16, 0, 16)
+RapidFireIndicator.Position = UDim2.new(1, -24, 0.5, -8)
+RapidFireIndicator.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+RapidFireIndicator.BorderSizePixel = 0
+RapidFireBtn.MouseButton1Click:Connect(function()
+rapidFireEnabled = not rapidFireEnabled
+TweenService:Create(RapidFireIndicator, TweenInfo.new(0.2), {
+BackgroundColor3 = rapidFireEnabled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(45, 45, 55)
+}):Play()
+toggleTableAttribute("ShootCooldown", rapidFireEnabled and 0 or 0.1)
+end)
+-- ==========================================
+-- --- [SETTINGS TAB] ---
+-- ==========================================
+local function CreateDropdown(page, text, options, callback)
+local DropFrame = Instance.new("Frame")
+DropFrame.Parent = page
+DropFrame.Size = UDim2.new(1, 0, 0, 32)
+DropFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+DropFrame.BorderSizePixel = 0
+DropFrame.ClipsDescendants = true
+local HeaderBtn = Instance.new("TextButton", DropFrame)
+HeaderBtn.Size = UDim2.new(1, 0, 0, 32)
+HeaderBtn.BackgroundTransparency = 1
+HeaderBtn.Text = " " .. text .. ": " .. options[1]
+HeaderBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+HeaderBtn.Font = Enum.Font.Gotham
+HeaderBtn.TextSize = 12
+HeaderBtn.TextXAlignment = Enum.TextXAlignment.Left
+local isOpenDrop = false
+local containerHeight = 32 + (#options * 26)
+HeaderBtn.MouseButton1Click:Connect(function()
+isOpenDrop = not isOpenDrop
+TweenService:Create(DropFrame, TweenInfo.new(0.2), {
+Size = isOpenDrop and UDim2.new(1, 0, 0, containerHeight) or UDim2.new(1, 0, 0, 32)
+}):Play()
+end)
+for i, opt in ipairs(options) do
+local OptBtn = Instance.new("TextButton", DropFrame)
+OptBtn.Size = UDim2.new(1, 0, 0, 26)
+OptBtn.Position = UDim2.new(0, 0, 0, 32 + ((i - 1) * 26))
+OptBtn.BackgroundTransparency = 1
+OptBtn.Text = " - " .. opt
+OptBtn.TextColor3 = Color3.fromRGB(160, 160, 170)
+OptBtn.Font = Enum.Font.Gotham
+OptBtn.TextSize = 12
+OptBtn.TextXAlignment = Enum.TextXAlignment.Left
+OptBtn.MouseButton1Click:Connect(function()
+HeaderBtn.Text = " " .. text .. ": " .. opt
+isOpenDrop = false
+TweenService:Create(DropFrame, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 32)}):Play()
+if callback then callback(opt) end
+end)
+end
+return DropFrame
+end
+local function CreateKeybind(page, text, callback)
+local KeybindBtn = Instance.new("TextButton")
+KeybindBtn.Parent = page
+KeybindBtn.Size = UDim2.new(1, 0, 0, 32)
+KeybindBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+KeybindBtn.BorderSizePixel = 0
+KeybindBtn.Text = " " .. text .. " [ LeftControl ]"
+KeybindBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+KeybindBtn.Font = Enum.Font.Gotham
+KeybindBtn.TextSize = 12
+KeybindBtn.TextXAlignment = Enum.TextXAlignment.Left
+local boundKey = Enum.KeyCode.LeftControl
+local listening = false
+KeybindBtn.MouseButton1Click:Connect(function()
+listening = true
+KeybindBtn.Text = " Press any key..."
+end)
+UserInputService.InputBegan:Connect(function(input, gpe)
+if listening and input.UserInputType == Enum.UserInputType.Keyboard then
+boundKey = input.KeyCode
+KeybindBtn.Text = " " .. text .. " [ " .. boundKey.Name .. " ]"
+listening = false
+if callback then callback(boundKey) end
+end
+end)
+return KeybindBtn, function() return boundKey end
+end
+local function CreateButton(page, text, callback)
+local Button = Instance.new("TextButton")
+Button.Parent = page
+Button.Size = UDim2.new(1, 0, 0, 32)
+Button.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+Button.BorderSizePixel = 0
+Button.Text = text
+Button.TextColor3 = Color3.fromRGB(200, 200, 200)
+Button.Font = Enum.Font.GothamBold
+Button.TextSize = 12
+Button.MouseButton1Click:Connect(callback)
+return Button
+end
+CreateDropdown(SettingsPage, "UI Theme", {"Dark", "Light", "Purple", "Crimson", "Emerald"}, function(selected)
+if selected == "Dark" then MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+elseif selected == "Light" then MainFrame.BackgroundColor3 = Color3.fromRGB(240, 240, 245)
+elseif selected == "Purple" then MainFrame.BackgroundColor3 = Color3.fromRGB(25, 18, 35)
+elseif selected == "Crimson" then MainFrame.BackgroundColor3 = Color3.fromRGB(35, 18, 18)
+elseif selected == "Emerald" then MainFrame.BackgroundColor3 = Color3.fromRGB(18, 35, 25) end
+end)
+CreateSlider(SettingsPage, "UI Opacity", 1, 100, 100, function(val)
+MainFrame.BackgroundTransparency = 1 - (val / 100)
+TopBar.BackgroundTransparency = 1 - (val / 100)
+end)
+local getKey
+_, getKey = CreateKeybind(SettingsPage, "UI Keybind", function(key) end)
+CreateButton(SettingsPage, "Copy Discord Link", function()
+if setclipboard then setclipboard("https://discord.gg/FGZUtbFZn") end
+end)
+local isOpen = true
+local function ToggleUI()
+isOpen = not isOpen
+if isOpen then
+MainFrame.Visible = true
+TweenService:Create(MainFrame, TweenInfo.new(0.3), {BackgroundTransparency = 0, Size = UDim2.new(0, 460, 0, 350)}):Play()
+TweenService:Create(TopBar, TweenInfo.new(0.3), {BackgroundTransparency = 0}):Play()
+TabBar.Visible = true
+ContainerHolder.Visible = true
+ToggleButton.Text = "-"
+else
+TweenService:Create(MainFrame, TweenInfo.new(0.3), {BackgroundTransparency = 1, Size = UDim2.new(0, 460, 0, 35)}):Play()
+TweenService:Create(TopBar, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+TabBar.Visible = false
+ContainerHolder.Visible = false
+ToggleButton.Text = "+"
+task.wait(0.3)
+if not isOpen then MainFrame.Visible = false end
+end
+end
+ToggleButton.MouseButton1Click:Connect(ToggleUI)
+UserInputService.InputBegan:Connect(function(input, gpe)
+if not gpe and input.KeyCode == getKey() then ToggleUI() end
+end)
+local dragging, dragInput, dragStart, startPos
+TopBar.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then
+dragging = true
+dragStart = input.Position
+startPos = MainFrame.Position
+input.Changed:Connect(function()
+if input.UserInputState == Enum.UserInputState.End then dragging = false end
+end)
+end
+end)
+TopBar.InputChanged:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseMovement then dragInput = input end
+end)
+UserInputService.InputChanged:Connect(function(input)
+if input == dragInput and dragging then
+local delta = input.Position - dragStart
+MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+end)
